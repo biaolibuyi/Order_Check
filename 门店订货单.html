@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>门店订货单</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, "Microsoft YaHei", sans-serif; background: #f5f6f7; color: #333; padding: 12px; }
+  .wrap { max-width: 640px; margin: 0 auto; }
+  h1 { font-size: 18px; text-align: center; margin: 6px 0 12px; }
+  .card { background: #fff; border-radius: 8px; padding: 14px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  .store { display: flex; align-items: center; gap: 8px; }
+  .store label { font-size: 15px; white-space: nowrap; }
+  .store input { flex: 1; border: 1px solid #d9dde1; border-radius: 6px; padding: 10px; font-size: 16px; outline: none; }
+  .note { font-size: 12px; color: #999; margin-top: 6px; }
+  .warn { display: none; font-size: 13px; color: #c0392b; margin-top: 8px; }
+  .warn.show { display: block; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 8px 4px; font-size: 15px; border-bottom: 1px solid #f0f2f3; text-align: left; }
+  tr:last-child td { border-bottom: none; }
+  th { font-size: 12px; color: #999; font-weight: normal; }
+  .qty-cell { width: 110px; }
+  .qty { width: 100%; border: 1px solid #d9dde1; border-radius: 6px; padding: 8px; font-size: 16px; text-align: center; outline: none; }
+  .unit { color: #999; white-space: nowrap; }
+  .hint { font-size: 11px; color: #b8860b; }
+  #output { background: #f7f8f9; border: 1px dashed #ccc; border-radius: 6px; padding: 12px; font-size: 15px; line-height: 1.8; white-space: pre-wrap; min-height: 70px; color: #333; }
+  .btns { display: flex; gap: 10px; margin-top: 12px; }
+  .btns button { flex: 1; border: none; border-radius: 8px; padding: 12px 0; font-size: 16px; font-weight: 600; cursor: pointer; }
+  #btnCopy { background: #1a7f4b; color: #fff; }
+  #btnCopy.locked { background: #c4cacd; }
+  #btnClear { background: #fff; color: #666; border: 1px solid #d9dde1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>门店订货单</h1>
+
+  <div class="card">
+    <div class="store">
+      <label for="store">门店</label>
+      <input id="store" type="text" placeholder="只填数字，如 1568" autocomplete="off">
+    </div>
+    <div class="note">示例：填 1568，生成时自动带出「1568店」</div>
+    <div id="warn" class="warn">⚠ 请先填写门店名称，未填写时无法复制</div>
+  </div>
+
+  <div class="card">
+    <table>
+      <thead>
+        <tr><th>产品</th><th style="text-align:center">数量</th><th>单位</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>3B去肘白条</td><td class="qty-cell"><input class="qty" type="text" data-name="3B去肘白条" data-unit="片" autocomplete="off"></td><td class="unit">片</td></tr>
+        <tr><td>2B去肘白条</td><td class="qty-cell"><input class="qty" type="text" data-name="2B去肘白条" data-unit="片" autocomplete="off"></td><td class="unit">片</td></tr>
+        <tr><td>去肘后段</td><td class="qty-cell"><input class="qty" type="text" data-name="去肘后段" data-unit="个" autocomplete="off"></td><td class="unit">个</td></tr>
+        <tr><td>去肘前段</td><td class="qty-cell"><input class="qty" type="text" data-name="去肘前段" data-unit="个" autocomplete="off"></td><td class="unit">个</td></tr>
+        <tr><td>猪心</td><td class="qty-cell"><input class="qty" type="text" data-name="猪心" data-unit="Kg" autocomplete="off"></td><td class="unit">Kg</td></tr>
+        <tr><td>猪肝</td><td class="qty-cell"><input class="qty" type="text" data-name="猪肝" data-unit="Kg" autocomplete="off"></td><td class="unit">Kg</td></tr>
+        <tr><td>舌根肉</td><td class="qty-cell"><input class="qty" type="text" data-name="舌根肉" data-unit="Kg" autocomplete="off"></td><td class="unit">Kg</td></tr>
+        <tr><td>尾叉骨<div class="hint">注：10个为1包，约等于10kg</div></td><td class="qty-cell"><input class="qty" type="text" data-name="尾叉骨" data-unit="个" autocomplete="off"></td><td class="unit">个</td></tr>
+        <tr><td>前腿骨</td><td class="qty-cell"><input class="qty" type="text" data-name="前腿骨" data-unit="Kg" autocomplete="off"></td><td class="unit">Kg</td></tr>
+        <tr><td>脊骨</td><td class="qty-cell"><input class="qty" type="text" data-name="脊骨" data-unit="Kg" autocomplete="off"></td><td class="unit">Kg</td></tr>
+        <tr><td>双去排骨</td><td class="qty-cell"><input class="qty" type="text" data-name="双去排骨" data-unit="架" autocomplete="off"></td><td class="unit">架</td></tr>
+        <tr><td>猪蹄B</td><td class="qty-cell"><input class="qty" type="text" data-name="猪蹄B" data-unit="Kg" autocomplete="off"></td><td class="unit">Kg</td></tr>
+        <tr><td>去颈前排</td><td class="qty-cell"><input class="qty" type="text" data-name="去颈前排" data-unit="个" autocomplete="off"></td><td class="unit">个</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div id="output">（填写门店与数量后自动生成）</div>
+    <div class="btns">
+      <button id="btnCopy" type="button">一键复制</button>
+      <button id="btnClear" type="button">清除重填</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  var storeEl = document.getElementById("store");
+  var warn = document.getElementById("warn");
+  var output = document.getElementById("output");
+  var btnCopy = document.getElementById("btnCopy");
+  var btnClear = document.getElementById("btnClear");
+  var qtyInputs = Array.prototype.slice.call(document.querySelectorAll(".qty"));
+  var allInputs = Array.prototype.slice.call(document.querySelectorAll("input"));
+
+  function getStore() {
+    var s = storeEl.value.trim();
+    if (!s) return "";
+    return /店$/.test(s) ? s : s + "店";
+  }
+
+  function buildText() {
+    var lines = [];
+    var store = getStore();
+    if (store) lines.push(store);
+    for (var i = 0; i < qtyInputs.length; i++) {
+      var el = qtyInputs[i];
+      var raw = el.value.trim();
+      if (raw === "") continue;
+      var n = Number(raw);
+      if (isNaN(n) || n <= 0) continue;
+      lines.push(el.getAttribute("data-name") + raw + " " + el.getAttribute("data-unit"));
+    }
+    return lines.join("\n");
+  }
+
+  function render() {
+    if (!getStore()) {
+      warn.classList.add("show");
+      btnCopy.classList.add("locked");
+    } else {
+      warn.classList.remove("show");
+      btnCopy.classList.remove("locked");
+    }
+    var text = buildText();
+    output.textContent = text || "（填写门店与数量后自动生成）";
+  }
+
+  storeEl.addEventListener("input", render);
+  for (var i = 0; i < qtyInputs.length; i++) {
+    qtyInputs[i].addEventListener("input", render);
+  }
+
+  // 安卓企业微信/微信内置浏览器：点击输入框不弹键盘的兼容处理
+  // 原理：部分 X5/XWeb 内核里 touch 后的合成 click 不触发聚焦，
+  // 这里在 touchend（未滑动的轻点）时手动 focus
+  for (var j = 0; j < allInputs.length; j++) {
+    (function (el) {
+      var sx = 0, sy = 0;
+      el.addEventListener("touchstart", function (e) {
+        var t = e.changedTouches[0];
+        sx = t.clientX; sy = t.clientY;
+      }, { passive: true });
+      el.addEventListener("touchend", function (e) {
+        var t = e.changedTouches[0];
+        if (Math.abs(t.clientX - sx) < 10 && Math.abs(t.clientY - sy) < 10) {
+          e.preventDefault();
+          el.focus();
+        }
+      }, false);
+    })(allInputs[j]);
+  }
+
+  // 复制：统一用 execCommand 方案（企业微信/微信 WebView 里最稳）
+  function copyText(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.top = "0";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  btnCopy.addEventListener("click", function () {
+    if (!getStore()) {
+      warn.classList.add("show");
+      alert("请先填写门店名称！");
+      storeEl.focus();
+      return;
+    }
+    var text = buildText();
+    if (!text) {
+      alert("还没有填写任何数量");
+      return;
+    }
+    if (copyText(text)) {
+      alert("已复制，可直接粘贴发送");
+    } else {
+      var range = document.createRange();
+      range.selectNodeContents(output);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      alert("自动复制失败，文字已选中，请长按选择复制");
+    }
+  });
+
+  btnClear.addEventListener("click", function () {
+    storeEl.value = "";
+    for (var i = 0; i < qtyInputs.length; i++) qtyInputs[i].value = "";
+    render();
+    storeEl.focus();
+  });
+
+  render();
+</script>
+</body>
+</html>
